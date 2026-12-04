@@ -1,27 +1,22 @@
-from kmk.keys import make_consumer_key
+# SpotiLike button. The host protocol is in hostlink.py.
+import microcontroller
 
-# We'll also be using the uno keyboard definition
+from kmk.extensions.rgb import RGB
+from hostlink import HostLink
 from uno import Uno_IR
 
 keyboard = Uno_IR()
 
-
-# We'll use the RGB LED to indicate stuff about what's going on
-from kmk.extensions.rgb import RGB
-import microcontroller
-rgb = RGB(pixel_pin=microcontroller.pin.GPIO4, num_pixels=1)
+# animation_speed sets the "breathe" rate
+rgb = RGB(pixel_pin=microcontroller.pin.GPIO4, num_pixels=1, val_default=0, animation_speed=3)
 keyboard.extensions.append(rgb)
 
-from kmk.modules.serialace import SerialACE
-keyboard.modules.append(SerialACE(rgb))
+link = HostLink(rgb)
+keyboard.modules.append(link)
 
-# Create the custom key that we'll be sending on click
-customKey = make_consumer_key(code=589, names=('CUSTOM_LIKE', 'CLIKE'))
-keyboard.keymap = [[customKey]]
+keyboard.keymap = [[link.key()]]
 
-# I've enabled debugging just 'cause it helps if something goes wrong, but you don't have to.
-keyboard.debug_enabled = True
+keyboard.debug_enabled = False
 
-# This next line is how you tell it all to start, it's necessary.
 if __name__ == '__main__':
     keyboard.go()
